@@ -28,24 +28,30 @@ export async function fetchRecipes(): Promise<Recipe[]> {
 }
 
 export async function createRecipe(draft: RecipeDraft, existingIds: number[]): Promise<Recipe> {
-  const response = await request<Recipe>(`${API_URL}/add`, {
+  await request<Recipe>(`${API_URL}/add`, {
     method: 'POST',
     body: JSON.stringify(toApiRecipe(draft)),
   });
-  const id = existingIds.includes(response.id) ? -Date.now() : response.id;
-  return toRecipe(draft, id, response.image);
+  let id = -Date.now();
+  while (existingIds.includes(id)) id -= 1;
+  return toRecipe(draft, id);
 }
 
 export async function updateRecipe(id: number, draft: RecipeDraft): Promise<Recipe> {
-  await request<Recipe>(`${API_URL}/${id}`, {
+  await request<Recipe>(`${API_URL}/${remoteId(id)}`, {
     method: 'PUT',
     body: JSON.stringify(toApiRecipe(draft)),
   });
-  return toRecipe(draft, id, draft.photoUri);
+  return toRecipe(draft, id);
 }
 
 export async function deleteRecipe(id: number): Promise<void> {
-  await request<Recipe>(`${API_URL}/${id}`, { method: 'DELETE' });
+  await request<Recipe>(`${API_URL}/${remoteId(id)}`, { method: 'DELETE' });
+}
+
+function remoteId(id: number) {
+  // DummyJSON acknowledges POSTs with a new ID but does not support later writes to that simulated ID.
+  return id < 0 ? 1 : id;
 }
 
 function toApiRecipe(draft: RecipeDraft) {
@@ -61,11 +67,11 @@ function toApiRecipe(draft: RecipeDraft) {
   };
 }
 
-function toRecipe(draft: RecipeDraft, id: number, image?: string): Recipe {
+function toRecipe(draft: RecipeDraft, id: number): Recipe {
   return {
     ...draft,
     id,
-    image: image || 'https://cdn.dummyjson.com/recipe-images/1.webp',
+    image: draft.photoUri || 'https://cdn.dummyjson.com/recipe-images/1.webp',
     cookTimeMinutes: 20,
     rating: 0,
     reviewCount: 0,
