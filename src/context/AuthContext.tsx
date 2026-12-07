@@ -13,6 +13,17 @@ type AuthContextValue = {
 const SESSION_KEY = 'mise.session';
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+function isAuthUser(value: unknown): value is AuthUser {
+  if (!value || typeof value !== 'object') return false;
+  const session = value as Record<string, unknown>;
+  return (
+    typeof session.name === 'string' &&
+    typeof session.email === 'string' &&
+    typeof session.token === 'string' &&
+    session.token.length > 0
+  );
+}
+
 export function AuthProvider({ children }: React.PropsWithChildren) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -21,7 +32,10 @@ export function AuthProvider({ children }: React.PropsWithChildren) {
     let active = true;
     SecureStore.getItemAsync(SESSION_KEY)
       .then((saved) => {
-        if (active && saved) setUser(JSON.parse(saved) as AuthUser);
+        if (!active || !saved) return;
+        const session: unknown = JSON.parse(saved);
+        if (isAuthUser(session)) setUser(session);
+        else return SecureStore.deleteItemAsync(SESSION_KEY);
       })
       .catch(async (error: unknown) => {
         console.error('Unable to restore the saved session.', error);

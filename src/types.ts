@@ -38,7 +38,7 @@ export type AuthStackParamList = {
 export type RootStackParamList = {
   MainTabs: undefined;
   RecipeDetails: { recipeId: number };
-  RecipeForm: { recipeId?: number } | undefined;
+  RecipeForm: { recipeId?: number; recipe?: Recipe } | undefined;
 };
 
 export type MainTabParamList = {
