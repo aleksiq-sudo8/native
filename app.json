@@ -24,6 +24,12 @@
     },
     "plugins": [
       "expo-secure-store"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "478be873-e099-46f8-a3d0-5b4fc04bac35"
+      }
+    },
+    "owner": "aleksiq-sudo8"
   }
 }
