@@ -1,6 +1,6 @@
 # mise.
 
-> **Android APK:** Not published yet. Create a preview APK with the build steps below, then replace this line with the public APK download URL before submitting the project.
+> **Android APK:** [Download the APK](https://expo.dev/artifacts/eas/fcULCmv4lpfagDRQ0hhlBChlIrLXRQR2KHc2xs0sYJ8.apk)
 
 ## Functional Guide
 
